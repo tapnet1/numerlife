@@ -1,0 +1,18 @@
+{% extends "email/_layout.html" %}
+{% block preheader %}{{ t.intro }}{% endblock %}
+{% block body %}
+<p style="margin:0 0 14px;">{{ t.lead.format(first_name=first_name) }}</p>
+<p style="margin:0 0 22px;">{{ t.intro }}</p>
+{% for f in features %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 14px;border:1px solid #ece6f5;border-radius:12px;">
+  <tr><td style="padding:14px 18px;">
+    <p style="margin:0 0 4px;font-weight:700;color:#2b1a57;">{{ f.title }}</p>
+    <p style="margin:0;font-size:15px;color:#3d3554;">{{ f.body }}</p>
+    {% if f.url %}<p style="margin:8px 0 0;font-size:14px;"><a href="{{ f.url }}" style="color:#7a4fd1;font-weight:600;text-decoration:none;">{{ f.link }} →</a></p>{% endif %}
+  </td></tr>
+</table>
+{% endfor %}
+<p style="margin:22px 0;text-align:center;"><a href="{{ base }}/dashboard" style="display:inline-block;background:#2b1a57;color:#ffffff;font-weight:600;text-decoration:none;padding:13px 26px;border-radius:999px;">{{ t.button }}</a></p>
+<p style="margin:0 0 6px;">{{ t.outro }}</p>
+<p style="margin:0;color:#4a4360;">{{ t.sign }}</p>
+{% endblock %}

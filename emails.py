@@ -40,6 +40,7 @@ KINDS = {
     "password_reset": "Password reset link",
     "client_welcome": "Client page link (client)",
     "client_announce": "Calendar & journal announcement (client)",
+    "practitioner_features": "Features email (practitioner, English + Spanish)",
 }
 
 
@@ -615,6 +616,11 @@ def admin_email_test():
         elif kind in ("client_welcome", "client_announce"):
             import client_page  # loaded after this module
             built.append((kind, *client_page.sample_email({**lead, "email": to}, practitioner, kind[7:])))
+        elif kind == "practitioner_features":
+            import practitioner_news  # loaded after this module
+            built.append((kind, *practitioner_news.build(practitioner)))
+            subject, *rest = practitioner_news.build({**dict(practitioner), "report_lang": "es"})
+            built.append((kind, f"(Spanish) {subject}", *rest))
         elif kind.startswith("calendar_"):
             import calendar_mail  # loaded after this module
             built.append((kind, *calendar_mail.sample_email(kind, lead, practitioner)))
