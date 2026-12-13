@@ -426,6 +426,27 @@ CREATE TABLE IF NOT EXISTS journal_replies (
 );
 CREATE INDEX IF NOT EXISTS idx_journal_replies_entry ON journal_replies (entry_id);
 
+CREATE TABLE IF NOT EXISTS reviews (
+    id              INTEGER PRIMARY KEY,
+    lead_id         INTEGER UNIQUE REFERENCES leads(id),  -- NULL once the client is deleted (published reviews stay)
+    practitioner_id INTEGER NOT NULL REFERENCES users(id),
+    token           TEXT NOT NULL UNIQUE,                 -- client's private review page /review/<token>
+    lang            TEXT NOT NULL DEFAULT 'en',
+    requested_at    TEXT NOT NULL,
+    requested_by    INTEGER REFERENCES users(id),
+    emailed_at      TEXT,
+    rating          INTEGER CHECK (rating BETWEEN 1 AND 5),
+    body            TEXT NOT NULL DEFAULT '',
+    name_style      TEXT NOT NULL DEFAULT 'first_initial', -- first_initial | first_name | anonymous
+    public_name     TEXT NOT NULL DEFAULT '',             -- name as shown publicly (snapshot)
+    allow_public    INTEGER NOT NULL DEFAULT 0,           -- client agreed it may be shown on the profile
+    status          TEXT NOT NULL DEFAULT 'requested',    -- requested | submitted | published | hidden
+    submitted_at    TEXT,
+    published_at    TEXT,
+    seen_at         TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_reviews_practitioner ON reviews (practitioner_id, status);
+
 CREATE TABLE IF NOT EXISTS client_pages (
     id           INTEGER PRIMARY KEY,
     lead_id      INTEGER NOT NULL UNIQUE REFERENCES leads(id),
@@ -1006,6 +1027,7 @@ import calendar_journal  # noqa: E402,F401  (day journal: client notes on any ca
 import client_page  # noqa: E402,F401  (client page /me/<token>: report, calendar, readings)
 import retention  # noqa: E402,F401  (deletes inactive clients after a year; client visit tracking)
 import two_step  # noqa: E402,F401  (authenticator-app codes at sign-in)
+import reviews  # noqa: E402,F401  (client reviews: request, collect, approve, show on profile)
 import practitioner_paypal  # noqa: E402,F401  (practitioners connect their own PayPal)
 import calendar_access  # noqa: E402,F401  (free 30 days, then the yearly plan)
 import calendar_subscriptions  # noqa: E402,F401  (CAD $250 yearly plan via PayPal)

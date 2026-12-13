@@ -136,8 +136,9 @@ def practitioner_about(slug):
     if avatar_url(row["id"]):
         person["mainEntity"]["image"] = BASE_URL + avatar_url(row["id"])
     person["mainEntity"] = {k: v for k, v in person["mainEntity"].items() if v}
+    import reviews
     return render_template("about.html", practitioner=row, card=card, slug=slug, report_count=report_count,
-                           person_ld=person, photo=avatar_url(row["id"]))
+                           person_ld=person, photo=avatar_url(row["id"]), reviews=reviews.published_for(row["id"]))
 
 
 def sitemap_profiles() -> list[str]:

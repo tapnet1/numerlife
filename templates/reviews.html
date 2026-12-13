@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Reviews | {{ site_name }}{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block content %}
+<header class="app-head">
+  <div>
+    <p class="eyebrow">Client reviews</p>
+    <h1>Reviews</h1>
+  </div>
+</header>
+
+<section class="panel">
+  {% if reviews %}
+  <p><strong>{{ average }} ★</strong> average from {{ reviews | length }} {{ 'review' if reviews | length == 1 else 'reviews' }}{% if waiting %} · <span class="muted">{{ waiting }} asked, not answered yet</span>{% endif %}</p>
+  {% else %}
+  <p class="muted">No reviews yet.{% if waiting %} {{ waiting }} {{ 'client has' if waiting == 1 else 'clients have' }} been asked.{% endif %}</p>
+  {% endif %}
+  <p class="muted small">Ask for a review from a client's page (Leads → the client → Review). Reviews stay private until you choose <strong>Show on my profile</strong>, and only if the client allowed it.</p>
+</section>
+
+{% for r in reviews %}
+<section class="panel review-item" id="review-{{ r.id }}">
+  <p class="review-stars" aria-label="{{ r.rating }} out of 5 stars">{{ '★' * r.rating }}<span class="muted">{{ '☆' * (5 - r.rating) }}</span></p>
+  <p class="small"><strong>{% if r.lid %}<a href="{{ url_for('lead_detail', lead_id=r.lid) }}#review">{{ r.full_name }}</a>{% else %}{{ r.public_name }}{% endif %}</strong>
+    <span class="muted">· {{ r.submitted_at | friendly_time }} · shown as “{{ r.public_name }}”{% if is_admin %} · {{ r.practitioner_name }}{% endif %}</span></p>
+  {% if r.body %}<p class="pre-line">{{ r.body }}</p>{% else %}<p class="muted small">No comment.</p>{% endif %}
+  <p class="small">
+    {% if r.status == 'published' %}<span class="badge">On your profile</span>
+    {% elif not r.allow_public %}<span class="badge badge-muted">Private: the client asked not to show it</span>
+    {% elif r.status == 'hidden' %}<span class="badge badge-muted">Hidden</span>
+    {% else %}<span class="badge badge-unread">New: not on your profile yet</span>{% endif %}
+  </p>
+  {% if r.allow_public %}
+  <div class="actions">
+    {% if r.status != 'published' %}
+    <form method="post" action="{{ url_for('review_moderate', review_id=r.id, action='show') }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Show on my profile</button>
+    </form>
+    {% endif %}
+    {% if r.status != 'hidden' %}
+    <form method="post" action="{{ url_for('review_moderate', review_id=r.id, action='hide') }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn-secondary">{{ 'Hide from my profile' if r.status == 'published' else 'Keep private' }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

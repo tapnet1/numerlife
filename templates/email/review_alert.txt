@@ -1,0 +1,9 @@
+Hi {{ recipient_name or 'there' }},
+
+{{ full_name }} {{ 'left' if first_time else 'updated' }} a review: {{ stars }}
+{% if body %}
+"{{ body }}"
+{% endif %}
+{% if allow_public %}They're happy for it to appear on your profile page. It stays private until you choose "Show on my profile".{% else %}They asked to keep it private: only you and your team see it.{% endif %}
+
+Open reviews: {{ reviews_url }}

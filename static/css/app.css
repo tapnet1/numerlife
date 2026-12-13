@@ -636,3 +636,45 @@ details > summary.btn-secondary::-webkit-details-marker { display: none; }
 .booking-settings input[type=number]:focus { outline: none; border-color: var(--plum); box-shadow: 0 0 0 4px rgba(90,63,158,.15); }
 .hours-grid input { margin: 0; }
 .badge-paid { background: #e3f3ea; color: #23633f; }
+/* ---- Reviews ---- */
+.review-stars { color: #c9982f; letter-spacing: .08em; margin: 0 0 .3rem; font-size: 1.1rem; }
+.review-list { list-style: none; padding: 0; margin: .5rem 0 0; }
+.review-list li { border-top: 1px solid var(--line); padding: .8rem 0; }
+.about-reviews { margin-top: 1.5rem; }
+.star-rating { border: 0; padding: 0; margin: 0; }
+.stars-input { display: inline-flex; flex-direction: row-reverse; gap: .15rem; }
+.stars-input input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.stars-input label { font-size: 2.2rem; line-height: 1; color: #d9d3e6; cursor: pointer; margin: 0; }
+.stars-input input:checked ~ label, .stars-input label:hover, .stars-input label:hover ~ label { color: #c9982f; }
+.stars-input input:focus-visible + label { outline: 2px solid var(--accent, #2b1a57); outline-offset: 2px; }
+.badge-muted { background: #ece8f3; color: #4a4360; }
+/* ---- Profile reviews, Google-review style ---- */
+.g-reviews { margin-top: 1.75rem; font-family: Roboto, Arial, system-ui, sans-serif; color: #202124; }
+.g-reviews h3 { margin: 0 0 .9rem; }
+.g-summary { display: flex; gap: 1.5rem; align-items: center; padding: 1rem 0 1.1rem; border-bottom: 1px solid #e8eaed; }
+.g-score { display: flex; flex-direction: column; align-items: center; min-width: 6.5rem; }
+.g-average { font-size: 3.2rem; line-height: 1; font-weight: 400; color: #202124; }
+.g-count { font-size: .85rem; color: #70757a; margin-top: .25rem; }
+.g-stars { letter-spacing: .02em; font-size: 1.05rem; line-height: 1; }
+.g-stars.small { font-size: .9rem; }
+.g-stars .on { color: #fbbc04; }
+.g-stars .off { color: #dadce0; }
+.g-bars { list-style: none; margin: 0; padding: 0; flex: 1; max-width: 22rem; }
+.g-bars li { display: flex; align-items: center; gap: .55rem; margin: .18rem 0; font-size: .8rem; color: #70757a; }
+.g-bar-n { width: .7rem; text-align: right; }
+.g-bar { -webkit-appearance: none; appearance: none; flex: 1; height: .6rem; border: 0; border-radius: 999px; background: #e8eaed; overflow: hidden; }
+.g-bar::-webkit-progress-bar { background: #e8eaed; border-radius: 999px; }
+.g-bar::-webkit-progress-value { background: #fbbc04; border-radius: 999px; }
+.g-bar::-moz-progress-bar { background: #fbbc04; border-radius: 999px; }
+.g-list { list-style: none; margin: 0; padding: 0; }
+.g-review { padding: 1.1rem 0; border-bottom: 1px solid #e8eaed; }
+.g-review:last-child { border-bottom: 0; }
+.g-head { display: flex; align-items: center; gap: .75rem; }
+.g-avatar { width: 2.5rem; height: 2.5rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 500; font-size: 1.1rem; flex: none; }
+.g-c0 { background: #1a73e8; } .g-c1 { background: #e8710a; } .g-c2 { background: #188038; } .g-c3 { background: #a142f4; }
+.g-c4 { background: #d93025; } .g-c5 { background: #12b5cb; } .g-c6 { background: #b06000; } .g-c7 { background: #c5221f; }
+.g-name { font-weight: 500; font-size: .95rem; }
+.g-meta { margin: .5rem 0 .3rem; display: flex; align-items: center; gap: .5rem; }
+.g-ago { font-size: .8rem; color: #70757a; }
+.g-text { margin: 0; white-space: pre-line; font-size: .93rem; line-height: 1.5; }
+@media (max-width: 520px) { .g-summary { gap: 1rem; } .g-average { font-size: 2.6rem; } .g-score { min-width: 5rem; } }

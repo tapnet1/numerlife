@@ -12,6 +12,9 @@ def _in_app(fn, *args):
         return fn(*args)
 
 
+
+PAID_THROUGH = (dt.date.today() + dt.timedelta(days=30)).isoformat()  # a paid period that hasn't ended
+
 class BillingTestCase(AppTestCase):
     def setUp(self):
         super().setUp()
@@ -59,7 +62,7 @@ class LedgerTest(BillingTestCase):
 class ReferralTest(BillingTestCase):
     def test_referral_reward_goes_to_inviter_once_a_month(self):
         today = dt.date(2026, 11, 3)
-        self.set_plan(self.maria_id, "active", "2026-11-30")
+        self.set_plan(self.maria_id, "active", PAID_THROUGH)
         self.assertEqual(billing.accrue_referrals(today)["credited"], 1)
         self.assertEqual(billing.accrue_referrals(today)["already"], 1)
         self.assertEqual(billing.accrue_referrals(dt.date(2026, 11, 20))["credited"], 0)
@@ -76,11 +79,11 @@ class ReferralTest(BillingTestCase):
 
     def test_tapnet_is_the_top_of_the_chain(self):
         # Liliana was invited from the admin account: her referrals belong to TAPNET.
-        self.set_plan(self.practitioner_id, "active", "2026-11-30")
+        self.set_plan(self.practitioner_id, "active", PAID_THROUGH)
         # An inactive inviter's reward also goes to TAPNET.
         with numer.open_db() as connection:
             connection.execute("UPDATE users SET is_active = 0 WHERE id = ?", (self.practitioner_id,))
-        self.set_plan(self.maria_id, "active", "2026-11-30")
+        self.set_plan(self.maria_id, "active", PAID_THROUGH)
         billing.accrue_referrals(dt.date(2026, 11, 3))
         self.assertEqual(self.balances()[self.tapnet_id], 100)  # Maria's (Liliana inactive)
         with numer.open_db() as connection:
@@ -112,7 +115,7 @@ class AdminBillingTest(BillingTestCase):
     def test_set_plans_and_adjust(self):
         self.login("owner@example.com")
         self.admin_post("/admin/billing/plan", user_id=self.practitioner_id, plan="complimentary")
-        self.admin_post("/admin/billing/plan", user_id=self.maria_id, plan="active", paid_through="2026-11-30")
+        self.admin_post("/admin/billing/plan", user_id=self.maria_id, plan="active", paid_through=PAID_THROUGH)
         with numer.open_db() as connection:
             rows = dict(connection.execute("SELECT id, plan FROM users").fetchall())
         self.assertEqual((rows[self.practitioner_id], rows[self.maria_id]), ("complimentary", "active"))
@@ -209,7 +212,7 @@ class SecondReviewTest(BillingTestCase):
 
 class DashboardEarningsTest(BillingTestCase):
     def test_practitioner_sees_credits_and_referrals(self):
-        self.set_plan(self.maria_id, "active", "2026-11-30")
+        self.set_plan(self.maria_id, "active", PAID_THROUGH)
         billing.accrue_referrals(dt.date(2026, 11, 3))
         self.login("liliana@example.com")
         html = self.client.get("/dashboard").get_data(as_text=True)

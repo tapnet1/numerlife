@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ t.title.format(who=who) }} | {{ site_name }}{% endblock %}
+{% block body_class %}page-report{% endblock %}
+{% block content %}
+{% include "_client_home.html" %}
+<section class="hero compact report-hero" lang="{{ lang }}">
+  {% if review.submitted_at %}
+  <h1>{{ t.thanks_title.format(first_name=first_name) }}</h1>
+  <p class="muted">{{ t.thanks_body.format(who=who) }}</p>
+  {% else %}
+  <h1>{{ t.title.format(who=who) }}</h1>
+  <p class="muted">{{ t.intro.format(who=who) }}</p>
+  {% endif %}
+</section>
+
+<section class="card form-card" lang="{{ lang }}">
+  {% if errors %}
+    <div class="flash flash-error" role="alert">{% for error in errors %}<p>{{ error }}</p>{% endfor %}</div>
+  {% endif %}
+  <form method="post" action="{{ url_for('review_submit', token=review.token) }}" class="stack" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="hp" aria-hidden="true"><label for="rv-website">Leave this empty</label><input id="rv-website" name="website" tabindex="-1" autocomplete="off"></div>
+    <fieldset class="star-rating">
+      <legend>{{ t.rating }}</legend>
+      <div class="stars-input">
+        {% for value in [5, 4, 3, 2, 1] %}
+        <input type="radio" id="rv-star-{{ value }}" name="rating" value="{{ value }}"{% if form.rating == value %} checked{% endif %} required>
+        <label for="rv-star-{{ value }}" title="{{ t.stars[value] }}"><span class="sr-only">{{ t.stars[value] }}</span>★</label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <label for="rv-body">{{ t.body }}</label>
+    <textarea id="rv-body" name="body" rows="6" maxlength="1500">{{ form.body or '' }}</textarea>
+    <p class="hint">{{ t.body_hint }}</p>
+    <label for="rv-name">{{ t.name }}</label>
+    <select id="rv-name" name="name_style">
+      {% for style, label in names %}<option value="{{ style }}"{% if form.name_style == style %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <label class="check"><input type="checkbox" name="allow_public" value="yes"{% if form.allow_public %} checked{% endif %}> <span>{{ t.public.format(who=who) }}</span></label>
+    <p class="hint">{{ t.public_hint.format(who=who) }}</p>
+    <button type="submit" class="primary">{{ t.update if review.submitted_at else t.save }}</button>
+  </form>
+</section>
+
+{% if practitioner and practitioner.is_active %}
+  {% set card = contact_card(practitioner) %}
+  {% include "_contact_card.html" %}
+{% endif %}
+{% endblock %}

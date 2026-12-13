@@ -190,6 +190,37 @@
       {% endif %}
     </section>
 
+    {% set rv = review_for_lead(lead.id) %}
+    <section class="panel" id="review">
+      <h2>Review</h2>
+      {% if rv and rv.submitted_at %}
+        <p class="review-stars" aria-label="{{ rv.rating }} out of 5 stars">{{ '★' * rv.rating }}<span class="muted">{{ '☆' * (5 - rv.rating) }}</span></p>
+        {% if rv.body %}<p class="pre-line">{{ rv.body }}</p>{% endif %}
+        <p class="muted small">{{ rv.submitted_at | friendly_time }} · {% if rv.status == 'published' %}on your profile{% elif rv.allow_public %}not on your profile yet{% else %}private (the client asked not to show it){% endif %} · <a href="{{ url_for('reviews_list') }}#review-{{ rv.id }}">Manage</a></p>
+      {% elif rv %}
+        <p class="muted small">Asked {{ (rv.emailed_at or rv.requested_at) | friendly_time }}; no review yet.</p>
+      {% endif %}
+      {% if rv %}
+        <label for="rv-link" class="small mt">{{ lead.full_name.split(' ')[0] }}'s private review link</label>
+        <input id="rv-link" class="feedback-link" type="text" readonly value="{{ review_url(rv) }}">
+        {% if lead.email and not rv.submitted_at %}
+        <form method="post" action="{{ url_for('review_request', lead_id=lead.id) }}" class="actions">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" name="send" value="yes" class="btn-secondary">{{ 'Email the request again' if rv.emailed_at else 'Email the request' }}</button>
+        </form>
+        {% endif %}
+      {% elif review_can_request(lead) %}
+        <p class="small">Ask {{ lead.full_name.split(' ')[0] }} to rate their experience with you (1–5 stars and a comment). You decide whether it appears on your profile page.</p>
+        <form method="post" action="{{ url_for('review_request', lead_id=lead.id) }}" class="actions">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if lead.email %}<button type="submit" name="send" value="yes">Ask for a review</button>{% endif %}
+          <button type="submit" name="send" value="no" class="btn-secondary">Just make the link</button>
+        </form>
+      {% else %}
+        <p class="muted small">You can ask for a review once {{ lead.full_name.split(' ')[0] }} has unlocked their report.</p>
+      {% endif %}
+    </section>
+
     <section class="panel" id="birth">
       <h2>Birth details</h2>
       <dl class="facts">
