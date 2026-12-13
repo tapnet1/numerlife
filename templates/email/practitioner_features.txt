@@ -1,0 +1,12 @@
+{{ t.lead.format(first_name=first_name) }}
+
+{{ t.intro }}
+{% for f in features %}
+* {{ f.title }}
+  {{ f.body }}{% if f.url %}
+  {{ f.link }}: {{ f.url }}{% endif %}
+{% endfor %}
+{{ t.button }}: {{ base }}/dashboard
+
+{{ t.outro }}
+{{ t.sign }}

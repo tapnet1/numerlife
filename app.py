@@ -518,6 +518,7 @@ ADDED_COLUMNS = (
     ("users", "totp_secret", "TEXT"),                        # two-step sign-in secret (encrypted)
     ("users", "totp_enabled_at", "TEXT"),
     ("users", "totp_last_step", "INTEGER"),                  # last code used (each code works once)
+    ("users", "features_emailed_at", "TEXT"),                # practitioner features email sent
     ("email_outbox", "campaign", "TEXT"),                    # series step key
     ("email_outbox", "track", "TEXT"),                       # open/click tracking token
     ("feedback_entries", "source", "TEXT NOT NULL DEFAULT 'feedback'"),  # feedback | calendar (day journal)
@@ -1028,6 +1029,7 @@ import client_page  # noqa: E402,F401  (client page /me/<token>: report, calenda
 import retention  # noqa: E402,F401  (deletes inactive clients after a year; client visit tracking)
 import two_step  # noqa: E402,F401  (authenticator-app codes at sign-in)
 import reviews  # noqa: E402,F401  (client reviews: request, collect, approve, show on profile)
+import practitioner_news  # noqa: E402,F401  (features email to practitioners)
 import practitioner_paypal  # noqa: E402,F401  (practitioners connect their own PayPal)
 import calendar_access  # noqa: E402,F401  (free 30 days, then the yearly plan)
 import calendar_subscriptions  # noqa: E402,F401  (CAD $250 yearly plan via PayPal)
