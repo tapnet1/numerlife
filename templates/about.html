@@ -35,6 +35,35 @@
       <p>Enter your birth name and date of birth to reveal your Life Path number instantly. {{ card.name.split(' ')[0] }} will see your numbers and can take your reading deeper.</p>
       <a class="btn" href="{{ url_for('practitioner_link', slug=slug) }}" target="_blank" rel="noopener">Reveal my numbers ↗</a>
     </div>
+    {% if reviews.count %}
+    <section class="g-reviews" id="reviews" aria-labelledby="g-reviews-h">
+      <h3 id="g-reviews-h">Reviews</h3>
+      <div class="g-summary">
+        <div class="g-score">
+          <span class="g-average">{{ '%.1f' % reviews.average }}</span>
+          <span class="g-stars" aria-label="{{ reviews.average }} out of 5 stars">{% for n in range(1, 6) %}<span class="{{ 'on' if n <= reviews.full_stars else 'off' }}">★</span>{% endfor %}</span>
+          <span class="g-count">{{ reviews.count }} {{ 'review' if reviews.count == 1 else 'reviews' }}</span>
+        </div>
+        <ul class="g-bars" aria-label="Rating breakdown">
+          {% for b in reviews.bars %}
+          <li><span class="g-bar-n">{{ b.stars }}</span><progress class="g-bar" max="100" value="{{ b.pct }}" aria-label="{{ b.count }} with {{ b.stars }} stars">{{ b.pct }}%</progress></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <ul class="g-list">
+        {% for r in reviews.rows %}
+        <li class="g-review">
+          <div class="g-head">
+            <span class="g-avatar g-c{{ r.colour }}" aria-hidden="true">{{ r.initial }}</span>
+            <span class="g-name">{{ r.name }}</span>
+          </div>
+          <p class="g-meta"><span class="g-stars small" aria-label="{{ r.rating }} out of 5 stars">{% for n in range(1, 6) %}<span class="{{ 'on' if n <= r.rating else 'off' }}">★</span>{% endfor %}</span> <span class="g-ago">{{ r.ago }}</span></p>
+          {% if r.body %}<p class="g-text">{{ r.body }}</p>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
   </article>
 
   <aside class="panel about-contact">

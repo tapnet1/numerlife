@@ -3,7 +3,8 @@
 Run daily by the `purge-data` job:
 - A client (unlocked report) with no activity for a year is deleted with everything about them:
   calendars, journal notes and replies, readings, paid readings, subscriptions, client page,
-  referral rewards and their emails. Activity is anything the client or their practitioner did:
+  referral rewards, reviews and their emails (a review published on the profile stays, with its
+  public name only). Activity is anything the client or their practitioner did:
   report unlocked, client opened one of their pages or emails, wrote a note, a reply, a reading,
   an order, a practitioner edit. Clients with paid calendar time left, or an open PayPal
   subscription, are never deleted.
@@ -15,6 +16,7 @@ Money records stay: the ledger and monthly invoices hold amounts and references,
 from __future__ import annotations
 
 import datetime as dt
+import secrets
 from pathlib import Path
 
 from app import app, iso, now_utc
@@ -61,6 +63,8 @@ _RECENT = """
     OR EXISTS (SELECT 1 FROM email_outbox m JOIN email_events e ON e.track = m.track
                WHERE m.lead_id = leads.id AND m.track IS NOT NULL AND m.track != ''
                AND julianday(e.created_at) >= julianday(:cutoff))
+    OR EXISTS (SELECT 1 FROM reviews v WHERE v.lead_id = leads.id
+               AND julianday(COALESCE(v.submitted_at, v.requested_at)) >= julianday(:cutoff))
     OR EXISTS (SELECT 1 FROM referral_rewards w WHERE w.referrer_lead_id = leads.id
                AND julianday(w.created_at) >= julianday(:cutoff))
 """
@@ -98,6 +102,10 @@ def delete_lead(connection, lead_id: int) -> None:
     connection.execute("DELETE FROM readings WHERE lead_id = ?", one)
     connection.execute("DELETE FROM orders WHERE lead_id = ?", one)
     connection.execute("DELETE FROM client_pages WHERE lead_id = ?", one)
+    # A review shown on the practitioner's profile stays, with its public name only; others go.
+    connection.execute("UPDATE reviews SET lead_id = NULL, token = ? WHERE lead_id = ? AND status = 'published'",
+                       ("deleted-" + secrets.token_urlsafe(18), lead_id))
+    connection.execute("DELETE FROM reviews WHERE lead_id = ?", one)
     connection.execute("DELETE FROM referral_rewards WHERE referrer_lead_id = ? OR friend_lead_id = ?",
                        (lead_id, lead_id))
     connection.execute("UPDATE leads SET referred_by = NULL WHERE referred_by = ?", one)
@@ -146,7 +154,7 @@ def _note_client_visit():
         return None
     path = request.path
     table = {"/r/": "leads", "/c/": "calendars", "/me/": "client_pages", "/p/": "orders",
-             "/f/": "feedback_journals"}
+             "/f/": "feedback_journals", "/review/": "reviews"}
     for prefix, name in table.items():
         if path.startswith(prefix):
             from app import db

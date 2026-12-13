@@ -1,0 +1,9 @@
+{% extends "email/_layout.html" %}
+{% block preheader %}{{ full_name }} {{ 'left' if first_time else 'updated' }} a review: {{ stars }}{% endblock %}
+{% block body %}
+<p style="margin:0 0 14px;">Hi {{ recipient_name or 'there' }},</p>
+<p style="margin:0 0 14px;"><strong>{{ full_name }}</strong> {{ 'left' if first_time else 'updated' }} a review: <span style="color:#b8891f;font-size:18px;">{{ stars }}</span></p>
+{% if body %}<p style="margin:0 0 14px;padding:12px 16px;border-left:3px solid #d4af5a;background:#f7f4fb;white-space:pre-line;">{{ body }}</p>{% endif %}
+<p style="margin:0 0 22px;">{% if allow_public %}They're happy for it to appear on your profile page. It stays private until you choose <strong>Show on my profile</strong>.{% else %}They asked to keep it private: only you and your team see it.{% endif %}</p>
+<p style="margin:0;text-align:center;"><a href="{{ reviews_url }}" style="display:inline-block;background:#d4af5a;color:#1b1038;font-weight:600;text-decoration:none;padding:13px 26px;border-radius:999px;">Open reviews</a></p>
+{% endblock %}
